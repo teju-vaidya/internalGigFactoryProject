@@ -9,6 +9,7 @@ This is the frontend client application for **GigFactory**, built with React, Vi
 - **Multi-Role Dashboards**: Role-tailored workspace views for Super Admins, Freelancers, and Agencies.
 - **My Applications Dashboard**: An interactive view (`/applications`) for freelancers and agencies showing their project bid applications, complete with high-level stats cards, searching, sorting, status filtering, and custom pagination.
 - **Registration Requests System**: Fully modular table lists, detail panels, and custom re-application cooldown selectors for Admin review.
+- **Full-Time Career Requests & Manual Candidate Entries**: Manage job applications from the official website alongside manually added candidate entries from Internal Data (default), WhatsApp, LinkedIn, Email, Referral, Job Portal, or Other platforms, with source filtering, status/notes tracking, optional email/portfolio/CV support, and drag-and-drop resume upload (`AddFulltimeRequestModal`).
 - **My Team Management**: Agency-specific interface with forms to add, edit, or remove team members.
 - **Milestone Deliverable Management**: Assigned freelancers/agencies can submit deliverables for project milestones and edit/resubmit their submissions (updating text descriptions, adding new attachments, and removing old ones) before approval.
 - **Admin Milestone Payments**: Administrators can manually record milestone payments and edit/update recorded payment details (amount, payment method, reference number, remarks, receipt proof attachment) directly.
@@ -38,7 +39,7 @@ internalGigFactoryProject/
 ├── src/
 │   ├── assets/             # Brand logos and images
 │   ├── components/         # Centralized modular subcomponents
-│   │   ├── Admin/          # Agency, Freelancer, RegRequest card/table/modal subcomponents
+│   │   ├── Admin/          # Agency, Freelancer, RegRequest, FulltimeRequest card/table/modal subcomponents (incl. AddFulltimeRequestModal)
 │   │   ├── Team/           # Member edit/add/delete subcomponents
 │   │   ├── Dashboard/      # Main dashboard statistics, projects list, activity panels
 │   │   ├── Profile/        # Header, stats, bio, work history, document components
@@ -46,13 +47,13 @@ internalGigFactoryProject/
 │   │   ├── Layout/         # Unified AppLayout shell & navigation structure
 │   │   └── AdminShared.jsx # Shared badges, pagination, completion bars
 │   ├── pages/              # Main routing page wrappers
-│   │   ├── Admin/          # AdminOverview, AdminFreelancers, AdminAgencies, RegistrationRequests
+│   │   ├── Admin/          # AdminOverview, AdminFreelancers, AdminAgencies, RegistrationRequests, AdminFulltimeRequests
 │   │   ├── Dashboard/      # Dashboard main page
 │   │   ├── Profile/        # User Profile main page
 │   │   ├── ActiveProject/  # Active Projects main page
 │   │   └── Team/           # My Team main page
 │   ├── store/              # Zustand Auth & Profile store managers
-│   ├── utils/              # Axios API clients
+│   ├── utils/              # API clients & feature configs (api.js, fulltimeConfig.js)
 │   ├── App.jsx             # React Routes and Guards configuration
 │   └── main.jsx            # Entry mount point
 ├── package.json
