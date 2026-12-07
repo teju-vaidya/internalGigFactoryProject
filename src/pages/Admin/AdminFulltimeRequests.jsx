@@ -1,23 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Search, RefreshCw, Filter, SortAsc, LayoutGrid, LayoutList } from 'lucide-react';
+import { Search, RefreshCw, Filter, SortAsc, LayoutGrid, LayoutList, UserPlus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../utils/api';
 import { Pagination, PageSizeSelector } from '../../components/AdminShared';
 import { FulltimeRequestTable } from '../../components/Admin/FulltimeRequestTable';
 import { FulltimeRequestCard } from '../../components/Admin/FulltimeRequestCard';
 import { FulltimeRequestModal } from '../../components/Admin/FulltimeRequestModal';
+import { AddFulltimeRequestModal } from '../../components/Admin/AddFulltimeRequestModal';
+import { INTERESTED_OPTIONS, SOURCE_OPTIONS } from '../../utils/fulltimeConfig';
 
 export default function AdminFulltimeRequests() {
   const location = useLocation();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState(() => localStorage.getItem('fulltime_request_status_filter') || '');
+  const [source, setSource] = useState(() => localStorage.getItem('fulltime_request_source_filter') || '');
   const [interestedIn, setInterestedIn] = useState('');
   const [sort, setSort] = useState(() => localStorage.getItem('fulltime_request_sort') || 'newest');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(() => Number(localStorage.getItem('admin_fulltime_requests_limit')) || 10);
   const [viewMode, setViewMode] = useState(() => localStorage.getItem('admin_fulltime_view_mode') || 'list');
   const [selectedRequest, setSelectedRequest] = useState(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [openedParamId, setOpenedParamId] = useState(null);
 
   // Debounced search
@@ -30,6 +34,10 @@ export default function AdminFulltimeRequests() {
   useEffect(() => {
     localStorage.setItem('fulltime_request_status_filter', status);
   }, [status]);
+
+  useEffect(() => {
+    localStorage.setItem('fulltime_request_source_filter', source);
+  }, [source]);
 
   useEffect(() => {
     localStorage.setItem('fulltime_request_sort', sort);
@@ -45,14 +53,15 @@ export default function AdminFulltimeRequests() {
 
   useEffect(() => {
     setPage(1);
-  }, [dSearch, status, sort, limit, interestedIn]);
+  }, [dSearch, status, source, sort, limit, interestedIn]);
 
   const { data, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ['admin-fulltime-requests', page, limit, dSearch, status, sort, interestedIn],
+    queryKey: ['admin-fulltime-requests', page, limit, dSearch, status, source, sort, interestedIn],
     queryFn: () => {
       const params = new URLSearchParams({ page, limit, sort });
       if (dSearch) params.set('search', dSearch);
       if (status) params.set('status', status);
+      if (source) params.set('source', source);
       if (interestedIn) params.set('interested_in', interestedIn);
       return api.get(`/fulltime-requests?${params}`);
     },
@@ -103,16 +112,24 @@ export default function AdminFulltimeRequests() {
         <div>
           <h2 className="text-white font-extrabold text-[1.4rem] m-0">Full-Time Career Requests</h2>
           <p className="text-gray-500 text-[0.82rem] m-0 mt-[4px]">
-            {isLoading ? 'Loading…' : `${total} job application requests received from official website`}
+            {isLoading ? 'Loading…' : `${total} candidate requests (official website & manual entries)`}
           </p>
         </div>
-        <button
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className={`${filterBtnClass} flex items-center gap-[6px] ${isFetching ? 'opacity-50' : 'opacity-100'}`}
-        >
-          <RefreshCw size={13} className={isFetching ? 'spin' : ''} /> Refresh
-        </button>
+        <div className="flex items-center gap-[8px] flex-wrap">
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="bg-[#70d64d] hover:bg-[#5dbd3d] border border-[#70d64d] text-black font-bold rounded-[6px] px-[14px] py-[7px] text-[0.8rem] cursor-pointer transition-colors duration-150 flex items-center gap-[6px]"
+          >
+            <UserPlus size={14} /> Add Manual Entry
+          </button>
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className={`${filterBtnClass} flex items-center gap-[6px] ${isFetching ? 'opacity-50' : 'opacity-100'}`}
+          >
+            <RefreshCw size={13} className={isFetching ? 'spin' : ''} /> Refresh
+          </button>
+        </div>
       </div>
 
       {/* Controls */}
@@ -122,7 +139,7 @@ export default function AdminFulltimeRequests() {
           <Search size={14} className="absolute left-[12px] top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search by candidate name, email, or phone number…"
+            placeholder="Search by candidate name, email, phone, or source…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-[#0c0c0e] border border-[#23232a] rounded-[6px] text-white text-[0.85rem] pl-[36px] pr-[12px] py-[9px] outline-none box-border"
@@ -149,6 +166,19 @@ export default function AdminFulltimeRequests() {
           ))}
         </div>
 
+        {/* Source filter */}
+        <select
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          className={selectClass}
+          title="Filter by Source"
+        >
+          <option value="">All Sources</option>
+          {SOURCE_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+
         {/* Interested In filter */}
         <select
           value={interestedIn}
@@ -157,12 +187,9 @@ export default function AdminFulltimeRequests() {
           title="Filter by Area of Interest"
         >
           <option value="">All Areas</option>
-          <option value="BIM / Modelling">BIM / Modelling</option>
-          <option value="Project Planning & control">Project Planning & control</option>
-          <option value="BOQ / Audit">BOQ / Audit</option>
-          <option value="BD & Marketing">BD & Marketing</option>
-          <option value="Auto CAD">Auto CAD</option>
-          <option value="other">Other</option>
+          {INTERESTED_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>{opt === 'other' ? 'Other' : opt}</option>
+          ))}
         </select>
 
         {/* Sort */}
@@ -221,6 +248,12 @@ export default function AdminFulltimeRequests() {
           onClose={() => setSelectedRequest(null)}
         />
       )}
+
+      {/* Manual Entry Modal */}
+      <AddFulltimeRequestModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+      />
 
       {/* Pagination Footer */}
       <div className="bg-[#121215] border border-[#23232a] rounded-[10px] px-[24px] py-[16px] flex justify-between items-center flex-wrap gap-[12px]">

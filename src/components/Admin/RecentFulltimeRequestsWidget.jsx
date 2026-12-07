@@ -3,16 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../utils/api';
+import { STATUS_BADGE_STYLES, getSourceBadgeConfig } from '../../utils/fulltimeConfig';
 
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-
-const STATUS_BADGE_MAP = {
-  shortlisted: { color: '#70d64d', label: 'SHORTLISTED' },
-  reviewed: { color: '#38bdf8', label: 'REVIEWED' },
-  rejected: { color: '#ef4444', label: 'REJECTED' },
-  pending: { color: '#f59e0b', label: 'PENDING' },
-};
 
 export function RecentFulltimeRequestsWidget() {
   const navigate = useNavigate();
@@ -54,10 +48,11 @@ export function RecentFulltimeRequestsWidget() {
       {!isCollapsed && (
         <div className="flex flex-col gap-[12px] animate-fade-in">
           {requests.map((req) => {
-            const statusConfig = STATUS_BADGE_MAP[req.status] || {
+            const statusConfig = STATUS_BADGE_STYLES[req.status] || {
               color: '#f59e0b',
               label: (req.status || 'PENDING').toUpperCase(),
             };
+            const sourceConfig = getSourceBadgeConfig(req.source, req.source_details);
             const roleColor = '#38bdf8';
 
             return (
@@ -81,15 +76,23 @@ export function RecentFulltimeRequestsWidget() {
                       {req.full_name}
                     </span>
                     <span
-                      style={{ background: `${roleColor}18`, color: roleColor }}
-                      className="text-[0.62rem] font-bold px-[6px] py-[2px] rounded-[4px] shrink-0 max-w-[150px] truncate"
-                      title={req.interested_in || 'FULL TIME'}
+                      style={{ background: sourceConfig.bg, color: sourceConfig.color }}
+                      className="text-[0.6rem] font-bold px-[6px] py-[2px] rounded-[4px] shrink-0"
                     >
-                      {req.interested_in ? req.interested_in.toUpperCase() : 'FULL TIME'}
+                      {sourceConfig.displayLabel}
                     </span>
+                    {req.interested_in && (
+                      <span
+                        style={{ background: `${roleColor}18`, color: roleColor }}
+                        className="text-[0.62rem] font-bold px-[6px] py-[2px] rounded-[4px] shrink-0 max-w-[150px] truncate"
+                        title={req.interested_in}
+                      >
+                        {req.interested_in.toUpperCase()}
+                      </span>
+                    )}
                   </div>
                   <p className="text-gray-500 text-[0.75rem] m-0 mt-[2px] whitespace-nowrap overflow-hidden text-ellipsis">
-                    {req.email}
+                    {req.email || req.phone || '—'}
                   </p>
                 </div>
 

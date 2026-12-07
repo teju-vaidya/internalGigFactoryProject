@@ -1,12 +1,6 @@
 import React from 'react';
 import { Mail, Phone, Globe, FileText, ExternalLink, Eye } from 'lucide-react';
-
-const STATUS_BADGE_STYLES = {
-  pending: { bg: 'rgba(245,158,11,0.12)', color: '#f59e0b', label: 'PENDING' },
-  reviewed: { bg: 'rgba(56,189,248,0.12)', color: '#38bdf8', label: 'REVIEWED' },
-  shortlisted: { bg: 'rgba(112,214,77,0.12)', color: '#70d64d', label: 'SHORTLISTED' },
-  rejected: { bg: 'rgba(239,68,68,0.12)', color: '#ef4444', label: 'REJECTED' },
-};
+import { STATUS_BADGE_STYLES, getSourceBadgeConfig } from '../../utils/fulltimeConfig';
 
 function StatusBadge({ status }) {
   const cfg = STATUS_BADGE_STYLES[status] || STATUS_BADGE_STYLES.pending;
@@ -17,6 +11,25 @@ function StatusBadge({ status }) {
     >
       {cfg.label}
     </span>
+  );
+}
+
+function SourceBadge({ source, sourceDetails }) {
+  const cfg = getSourceBadgeConfig(source, sourceDetails);
+  return (
+    <div className="flex flex-col gap-[2px]">
+      <span
+        style={{ background: cfg.bg, color: cfg.color }}
+        className="text-[0.68rem] font-bold px-[8px] py-[3px] rounded-[4px] w-fit whitespace-nowrap"
+      >
+        {cfg.displayLabel}
+      </span>
+      {source && source.toLowerCase() !== 'other' && sourceDetails && (
+        <span className="text-gray-500 text-[0.68rem] truncate max-w-[130px]" title={sourceDetails}>
+          {sourceDetails}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -48,7 +61,7 @@ export const FulltimeRequestTable = ({ requests, isLoading, onSelectRequest }) =
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-[#0c0c0e]">
-              {['Candidate', 'Interested In', 'Contact', 'Portfolio', 'Resume / CV', 'Status', 'Applied Date', 'Action'].map((h) => (
+              {['Candidate', 'Source', 'Interested In', 'Contact', 'Portfolio', 'Resume / CV', 'Status', 'Added Date', 'Action'].map((h) => (
                 <th
                   key={h}
                   className="text-gray-500 text-[0.65rem] font-bold px-[16px] py-[14px] border-b border-[#23232a] tracking-[0.6px] whitespace-nowrap uppercase"
@@ -62,7 +75,7 @@ export const FulltimeRequestTable = ({ requests, isLoading, onSelectRequest }) =
             {isLoading ? (
               [...Array(6)].map((_, i) => (
                 <tr key={i}>
-                  {[180, 140, 160, 100, 100, 80, 90, 60].map((w, j) => (
+                  {[180, 90, 140, 160, 100, 100, 80, 90, 60].map((w, j) => (
                     <td key={j} className="p-[16px] border-b border-[#1a1a22]">
                       <div className="skeleton-pulse h-[14px] rounded-[4px]" style={{ width: `${w}px` }} />
                     </td>
@@ -71,7 +84,7 @@ export const FulltimeRequestTable = ({ requests, isLoading, onSelectRequest }) =
               ))
             ) : requests.length === 0 ? (
               <tr>
-                <td colSpan={8} className="text-center p-[48px] text-gray-500 text-sm">
+                <td colSpan={9} className="text-center p-[48px] text-gray-500 text-sm">
                   No full-time career requests found.
                 </td>
               </tr>
@@ -89,10 +102,15 @@ export const FulltimeRequestTable = ({ requests, isLoading, onSelectRequest }) =
                       <div>
                         <p className="text-white font-bold text-[0.88rem] m-0">{r.full_name}</p>
                         <p className="text-gray-500 text-[0.72rem] m-0 mt-[2px]">
-                          {r.phone || 'Candidate'}
+                          {r.phone || r.email || 'Candidate'}
                         </p>
                       </div>
                     </div>
+                  </td>
+
+                  {/* Source */}
+                  <td className="p-[16px] border-b border-[#1a1a22] align-middle">
+                    <SourceBadge source={r.source} sourceDetails={r.source_details} />
                   </td>
 
                   {/* Interested In */}
@@ -113,7 +131,7 @@ export const FulltimeRequestTable = ({ requests, isLoading, onSelectRequest }) =
                   <td className="p-[16px] border-b border-[#1a1a22] align-middle">
                     <div className="flex flex-col gap-[4px]">
                       <span className="flex items-center gap-[5px] text-[#8a8a8a] text-[0.75rem]">
-                        <Mail size={11} color="#6b7280" /> {r.email}
+                        <Mail size={11} color="#6b7280" /> {r.email || '—'}
                       </span>
                       <span className="flex items-center gap-[5px] text-[#8a8a8a] text-[0.75rem]">
                         <Phone size={11} color="#6b7280" /> {r.phone || '—'}

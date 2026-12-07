@@ -1,12 +1,6 @@
 import React from 'react';
-import { Mail, Phone, Globe, FileText, Calendar, ExternalLink, ArrowRight } from 'lucide-react';
-
-const STATUS_BADGE_STYLES = {
-  pending: { bg: 'rgba(245,158,11,0.12)', color: '#f59e0b', label: 'PENDING' },
-  reviewed: { bg: 'rgba(56,189,248,0.12)', color: '#38bdf8', label: 'REVIEWED' },
-  shortlisted: { bg: 'rgba(112,214,77,0.12)', color: '#70d64d', label: 'SHORTLISTED' },
-  rejected: { bg: 'rgba(239,68,68,0.12)', color: '#ef4444', label: 'REJECTED' },
-};
+import { Mail, Phone, Globe, FileText, Calendar, ArrowRight } from 'lucide-react';
+import { STATUS_BADGE_STYLES, getSourceBadgeConfig } from '../../utils/fulltimeConfig';
 
 function StatusBadge({ status }) {
   const cfg = STATUS_BADGE_STYLES[status] || STATUS_BADGE_STYLES.pending;
@@ -90,14 +84,27 @@ export const FulltimeRequestCard = ({ requests, isLoading, onSelectRequest }) =>
                   </span>
                 </div>
               </div>
-              <StatusBadge status={r.status} />
+              <div className="flex flex-col items-end gap-1 shrink-0">
+                <StatusBadge status={r.status} />
+                {(() => {
+                  const src = getSourceBadgeConfig(r.source, r.source_details);
+                  return (
+                    <span
+                      style={{ background: src.bg, color: src.color }}
+                      className="text-[0.6rem] font-bold px-[7px] py-[2px] rounded-[4px]"
+                    >
+                      {src.displayLabel}
+                    </span>
+                  );
+                })()}
+              </div>
             </div>
 
             {/* Contacts */}
             <div className="space-y-1.5 py-2 text-xs border-y border-[#1c1c22]">
               <div className="flex items-center gap-2 text-gray-400">
                 <Mail size={12} className="text-[#70d64d] shrink-0" />
-                <span className="truncate">{r.email}</span>
+                <span className="truncate">{r.email || '—'}</span>
               </div>
               <div className="flex items-center gap-2 text-gray-400">
                 <Phone size={12} className="text-[#70d64d] shrink-0" />

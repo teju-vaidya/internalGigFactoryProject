@@ -3,6 +3,7 @@ import { X, Mail, Phone, Globe, FileText, Calendar, ExternalLink, Trash2, CheckC
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { api } from '../../utils/api';
+import { getSourceBadgeConfig } from '../../utils/fulltimeConfig';
 
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending Review', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
@@ -75,9 +76,25 @@ export const FulltimeRequestModal = ({ request, onClose }) => {
               {initials}
             </div>
             <div>
-              <h3 className="text-white font-extrabold text-xl m-0">{request.full_name}</h3>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-white font-extrabold text-xl m-0">{request.full_name}</h3>
+                {(() => {
+                  const src = getSourceBadgeConfig(request.source, request.source_details);
+                  return (
+                    <span
+                      style={{ background: src.bg, color: src.color }}
+                      className="text-[0.68rem] font-bold px-2 py-0.5 rounded"
+                    >
+                      {src.displayLabel}
+                    </span>
+                  );
+                })()}
+              </div>
               <p className="text-gray-500 text-xs mt-1 flex items-center gap-2">
-                <Calendar size={13} /> Applied on {fmtDate(request.created_at)}
+                <Calendar size={13} /> Added on {fmtDate(request.created_at)}
+                {request.source && request.source.toLowerCase() !== 'other' && request.source_details && (
+                  <span className="text-gray-400">· {request.source_details}</span>
+                )}
               </p>
             </div>
           </div>
@@ -114,11 +131,19 @@ export const FulltimeRequestModal = ({ request, onClose }) => {
               <span className="text-[10px] font-bold tracking-wider uppercase text-gray-500">Contact Details</span>
               <div className="flex items-center gap-2 text-gray-300">
                 <Mail size={14} className="text-[#70d64d] shrink-0" />
-                <a href={`mailto:${request.email}`} className="hover:text-white truncate">{request.email}</a>
+                {request.email ? (
+                  <a href={`mailto:${request.email}`} className="hover:text-white truncate">{request.email}</a>
+                ) : (
+                  <span className="text-gray-500 italic">No email provided</span>
+                )}
               </div>
               <div className="flex items-center gap-2 text-gray-300">
                 <Phone size={14} className="text-[#70d64d] shrink-0" />
-                <a href={`tel:${request.phone}`} className="hover:text-white">{request.phone}</a>
+                {request.phone ? (
+                  <a href={`tel:${request.phone}`} className="hover:text-white">{request.phone}</a>
+                ) : (
+                  <span className="text-gray-500 italic">No phone provided</span>
+                )}
               </div>
             </div>
 
@@ -139,7 +164,7 @@ export const FulltimeRequestModal = ({ request, onClose }) => {
               ) : (
                 <p className="text-gray-500 text-xs italic">No portfolio provided</p>
               )}
-              {request.cv_url && (
+              {request.cv_url ? (
                 <div className="flex items-center gap-2">
                   <FileText size={14} className="text-[#70d64d] shrink-0" />
                   <a
@@ -151,6 +176,8 @@ export const FulltimeRequestModal = ({ request, onClose }) => {
                     {request.cv_file_name || 'Download / View Resume'} <ExternalLink size={12} />
                   </a>
                 </div>
+              ) : (
+                <p className="text-gray-500 text-xs italic">No resume / CV attached</p>
               )}
             </div>
           </div>
